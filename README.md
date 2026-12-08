@@ -69,7 +69,7 @@ Readme/            product specification
 2. Re-scan the repository so Studio detects frontend/backend/Postgres.
 3. Complete Readiness → Config & Integrations → Deploy.
 
-**Release / schema:** Infriqa runs `python migrate.py` (`Procfile` + `infriqa.yaml`).  
+**Release / schema:** Infriqa runs `cd /app && alembic upgrade head` (root `alembic.ini` → `backend/alembic`).  
 Set a real Managed **`DATABASE_URL`** (or `POSTGRES_USER` + `POSTGRES_PASSWORD` + `POSTGRES_DB` + `POSTGRES_HOST`) before shipping — never `localhost` on Managed.
 
 See [`infrastructure/deployment.md`](infrastructure/deployment.md).

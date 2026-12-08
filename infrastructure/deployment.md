@@ -30,16 +30,28 @@ python migrate.py
 
 ### Release command (schema apply)
 
-Infriqa’s RELEASE step must run Alembic before serving traffic:
+Infriqa Managed runs this inside the app container:
 
 ```bash
-python migrate.py
+cd /app && alembic upgrade head
+```
+
+Root `alembic.ini` sets `script_location = backend/alembic` and `prepend_sys_path = backend`
+so that command works without `cd backend`.
+
+Also available:
+
+```bash
+python migrate.py          # repo-root helper
+cd backend && python scripts/migrate.py
 ```
 
 Declared in:
 
-- `Procfile` → `release: python migrate.py`
+- Root `alembic.ini` (required for Infriqa RELEASE)
+- `Procfile` → `release: alembic upgrade head`
 - `infriqa.yaml` → `release.command`
+
 
 ### Required Config & Integrations values
 
