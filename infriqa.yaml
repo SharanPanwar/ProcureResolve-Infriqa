@@ -2,10 +2,12 @@
 name: ProcureResolve
 
 release:
-  # Apply Alembic schema before traffic is routed.
+  # Infriqa Managed actually runs: cd /app && alembic upgrade head
+  # Root alembic.ini points script_location at backend/alembic.
   # Requires DATABASE_URL and/or POSTGRES_USER + POSTGRES_PASSWORD + POSTGRES_DB (+ POSTGRES_HOST).
-  command: python migrate.py
+  command: alembic upgrade head
   working_directory: .
+
 
 backend:
   path: backend

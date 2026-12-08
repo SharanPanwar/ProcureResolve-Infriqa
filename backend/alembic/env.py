@@ -1,10 +1,22 @@
+from __future__ import annotations
+
+import sys
 from logging.config import fileConfig
+from pathlib import Path
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+# Support both:
+#   cd backend && alembic upgrade head
+#   cd /app && alembic upgrade head  (Infriqa; root alembic.ini → backend/alembic)
+_BACKEND_ROOT = Path(__file__).resolve().parents[1]
+if str(_BACKEND_ROOT) not in sys.path:
+    sys.path.insert(0, str(_BACKEND_ROOT))
+
 from app.core.config import clear_settings_cache, get_settings
 from app.models import Base
+
 
 config = context.config
 if config.config_file_name is not None:
