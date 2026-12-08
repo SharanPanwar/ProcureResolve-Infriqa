@@ -1,0 +1,37 @@
+# Environment and secrets
+.env
+.env.local
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Uploads and local data
+data/uploads/
+!data/sample_invoices/.gitkeep
+!data/sample_purchase_orders/.gitkeep
+!data/sample_grns/.gitkeep
+!data/sample_policies/.gitkeep
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Docker
+*.log
