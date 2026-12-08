@@ -65,11 +65,15 @@ Readme/            product specification
 
 ## Infriqa
 
-1. Push this code to the GitHub branch linked in Infriqa Studio.
+1. Push this code to the GitHub branch linked in Infriqa Studio (often `dev`).
 2. Re-scan the repository so Studio detects frontend/backend/Postgres.
-3. Complete Readiness → Config & Env → Deploy.
+3. Complete Readiness → Config & Integrations → Deploy.
+
+**Release / schema:** Infriqa runs `python migrate.py` (`Procfile` + `infriqa.yaml`).  
+Set a real Managed **`DATABASE_URL`** (or `POSTGRES_USER` + `POSTGRES_PASSWORD` + `POSTGRES_DB` + `POSTGRES_HOST`) before shipping — never `localhost` on Managed.
 
 See [`infrastructure/deployment.md`](infrastructure/deployment.md).
+
 
 ## Next phases
 
