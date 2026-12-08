@@ -1,6 +1,17 @@
 from functools import lru_cache
+from urllib.parse import quote_plus
 
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def normalize_database_url(url: str) -> str:
+    """Ensure SQLAlchemy uses the psycopg2 driver."""
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg2://" + url[len("postgres://") :]
+    if url.startswith("postgresql://") and "+psycopg2" not in url:
+        return "postgresql+psycopg2://" + url[len("postgresql://") :]
+    return url
 
 
 class Settings(BaseSettings):
@@ -13,6 +24,41 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
     upload_dir: str = "/data/uploads"
 
+    # Managed platforms often inject discrete Postgres vars instead of DATABASE_URL.
+    postgres_user: str | None = None
+    postgres_password: str | None = None
+    postgres_db: str | None = None
+    postgres_host: str = Field(default="postgres")
+    postgres_port: int = Field(default=5432)
+
+    @model_validator(mode="after")
+    def assemble_database_url(self) -> "Settings":
+        self.database_url = normalize_database_url(self.database_url)
+
+        has_pieces = bool(self.postgres_user and self.postgres_password and self.postgres_db)
+        using_local_default = (
+            "@localhost:" in self.database_url or "@127.0.0.1:" in self.database_url
+        )
+
+        # Prefer explicit non-local DATABASE_URL; otherwise build from POSTGRES_*.
+        if has_pieces and using_local_default:
+            user = quote_plus(self.postgres_user or "")
+            password = quote_plus(self.postgres_password or "")
+            host = self.postgres_host or "postgres"
+            db = self.postgres_db or "procureresolve"
+            self.database_url = (
+                f"postgresql+psycopg2://{user}:{password}@{host}:{self.postgres_port}/{db}"
+            )
+        elif has_pieces and not self.database_url:
+            user = quote_plus(self.postgres_user or "")
+            password = quote_plus(self.postgres_password or "")
+            self.database_url = (
+                f"postgresql+psycopg2://{user}:{password}"
+                f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+            )
+
+        return self
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
@@ -21,3 +67,7 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def clear_settings_cache() -> None:
+    get_settings.cache_clear()
