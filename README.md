@@ -69,8 +69,9 @@ Readme/            product specification
 2. Re-scan the repository so Studio detects frontend/backend/Postgres.
 3. Complete Readiness → Config & Integrations → Deploy.
 
-**Release / schema:** Infriqa runs `cd /app && alembic upgrade head` (root `alembic.ini` → `backend/alembic`).  
-Set a real Managed **`DATABASE_URL`** (or `POSTGRES_USER` + `POSTGRES_PASSWORD` + `POSTGRES_DB` + `POSTGRES_HOST`) before shipping — never `localhost` on Managed.
+**Database:** Infriqa Free Managed may not provision Postgres. Use **Supabase** (Settings → Database → URI, direct port `5432` or session pooler). Paste that value as **`DATABASE_URL`** in Ship Console → Env for this ship. Never use `localhost` / host `postgres` on Managed.
+
+**Release / schema:** Infriqa runs `cd /app && alembic upgrade head` (root `alembic.ini` → `backend/alembic`).
 
 See [`infrastructure/deployment.md`](infrastructure/deployment.md).
 

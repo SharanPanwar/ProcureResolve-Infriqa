@@ -1,17 +1,31 @@
 from functools import lru_cache
-from urllib.parse import quote_plus
+from urllib.parse import parse_qsl, quote_plus, urlencode, urlparse, urlunparse
 
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 def normalize_database_url(url: str) -> str:
-    """Ensure SQLAlchemy uses the psycopg2 driver."""
+    """Ensure SQLAlchemy uses the psycopg2 driver and remote SSL when needed."""
     if url.startswith("postgres://"):
-        return "postgresql+psycopg2://" + url[len("postgres://") :]
-    if url.startswith("postgresql://") and "+psycopg2" not in url:
-        return "postgresql+psycopg2://" + url[len("postgresql://") :]
-    return url
+        url = "postgresql+psycopg2://" + url[len("postgres://") :]
+    elif url.startswith("postgresql://") and "+psycopg2" not in url:
+        url = "postgresql+psycopg2://" + url[len("postgresql://") :]
+
+    return ensure_remote_ssl(url)
+
+
+def ensure_remote_ssl(url: str) -> str:
+    """Append sslmode=require for Supabase / other non-local Postgres hosts."""
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if not host or host in {"localhost", "127.0.0.1", "postgres"}:
+        return url
+
+    query = dict(parse_qsl(parsed.query, keep_blank_values=True))
+    if "sslmode" not in query:
+        query["sslmode"] = "require"
+    return urlunparse(parsed._replace(query=urlencode(query)))
 
 
 class Settings(BaseSettings):
@@ -57,6 +71,7 @@ class Settings(BaseSettings):
                 f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
             )
 
+        self.database_url = ensure_remote_ssl(self.database_url)
         return self
 
     @property

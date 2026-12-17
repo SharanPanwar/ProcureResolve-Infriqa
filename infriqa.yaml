@@ -4,7 +4,8 @@ name: ProcureResolve
 release:
   # Infriqa Managed actually runs: cd /app && alembic upgrade head
   # Root alembic.ini points script_location at backend/alembic.
-  # Requires DATABASE_URL and/or POSTGRES_USER + POSTGRES_PASSWORD + POSTGRES_DB (+ POSTGRES_HOST).
+  # Set DATABASE_URL to a Supabase direct/session Postgres URI in Ship Console
+  # (Free Managed often does not provision Postgres credentials).
   command: alembic upgrade head
   working_directory: .
 
